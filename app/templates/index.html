@@ -1,0 +1,247 @@
+{% extends "layout.html" %}
+
+{% block title %}Annonces{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ── -->
+<section class="hero">
+    <div class="hero__text">
+        <h1>Trouvez votre <span>puol</span></h1>
+        <p>Des centaines d'annonces au Cameroun — studios, appartements, maisons, villas.</p>
+    </div>
+
+    <!-- ── BARRE DE RECHERCHE RAPIDE (server-side) ── -->
+    <form class="search-bar" method="GET" action="{{ url_for('biens') }}">
+        <input type="text" name="ville" placeholder="Ville ou quartier..." value="{{ filters.get('ville', '') }}">
+        <select name="type">
+            <option value="">Type de bien</option>
+            <option value="studio"       {{ 'selected' if filters.get('type') == 'studio' }}>Studio</option>
+            <option value="appartement"  {{ 'selected' if filters.get('type') == 'appartement' }}>Appartement</option>
+            <option value="maison"       {{ 'selected' if filters.get('type') == 'maison' }}>Maison</option>
+            <option value="villa"        {{ 'selected' if filters.get('type') == 'villa' }}>Villa</option>
+            <option value="chambre"      {{ 'selected' if filters.get('type') == 'chambre' }}>Chambre</option>
+        </select>
+        <select name="type_location">
+            <option value="">Durée</option>
+            <option value="longue_duree" {{ 'selected' if filters.get('type_location') == 'longue_duree' }}>Longue durée</option>
+            <option value="courte_duree" {{ 'selected' if filters.get('type_location') == 'courte_duree' }}>Courte durée</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+    </form>
+</section>
+
+<!-- ── FILTRES JS ── -->
+<section class="filtres">
+    <div class="filtres__bar">
+
+        <!-- Filtre type de bien -->
+        <div class="filtre-groupe">
+            <span class="filtre-label">Type</span>
+            <div class="filtre-chips" id="filtre-type">
+                <button class="chip active" data-value="">Tous</button>
+                <button class="chip" data-value="studio">Studio</button>
+                <button class="chip" data-value="appartement">Appartement</button>
+                <button class="chip" data-value="maison">Maison</button>
+                <button class="chip" data-value="villa">Villa</button>
+                <button class="chip" data-value="chambre">Chambre</button>
+            </div>
+        </div>
+
+        <!-- Filtre durée -->
+        <div class="filtre-groupe">
+            <span class="filtre-label">Durée</span>
+            <div class="filtre-chips" id="filtre-duree">
+                <button class="chip active" data-value="">Toutes</button>
+                <button class="chip" data-value="longue_duree">Longue durée</button>
+                <button class="chip" data-value="courte_duree">Courte durée</button>
+            </div>
+        </div>
+
+        <!-- Filtre loyer -->
+        <div class="filtre-groupe">
+            <span class="filtre-label">Loyer max</span>
+            <div class="filtre-chips" id="filtre-loyer">
+                <button class="chip active" data-value="0">Tous</button>
+                <button class="chip" data-value="50000">50 000</button>
+                <button class="chip" data-value="100000">100 000</button>
+                <button class="chip" data-value="200000">200 000</button>
+                <button class="chip" data-value="500000">500 000</button>
+            </div>
+        </div>
+
+        <!-- Compteur + reset -->
+        <div class="filtres__meta">
+            <span id="compteur" class="compteur"></span>
+            <button id="reset-filtres" class="btn-reset">Réinitialiser</button>
+        </div>
+
+    </div>
+</section>
+
+<!-- ── RÉSULTATS ── -->
+<section class="resultats">
+    <div class="resultats__header">
+        <h2 id="titre-resultats">
+            {% if biens %}
+                {{ biens|length }} bien{{ 's' if biens|length > 1 }} trouvé{{ 's' if biens|length > 1 }}
+            {% else %}
+                Aucun bien trouvé
+            {% endif %}
+        </h2>
+        {% if filters %}
+        <a href="{{ url_for('biens') }}" class="resultats__reset">✕ Effacer la recherche</a>
+        {% endif %}
+    </div>
+
+    {% if biens %}
+    <div class="biens-grid" id="biens-grid">
+        {% for bien in biens %}
+        <article class="bien-card"
+            data-type="{{ bien.type }}"
+            data-duree="{{ bien.type_location }}"
+            data-loyer="{{ bien.loyer }}">
+
+            <!-- Photo -->
+            <a href="{{ url_for('bien_detail', bien_id=bien.id) }}" class="bien-card__img-wrap">
+                {% if bien.photos %}
+                    <img src="{{ url_for('static', filename=bien.photos[0]) }}" alt="{{ bien.titre }}">
+                {% else %}
+                    <div class="bien-card__no-photo">📷</div>
+                {% endif %}
+                <span class="bien-card__type-loc badge {{ 'badge-vert' if bien.type_location == 'longue_duree' else 'badge-or' }}">
+                    {{ 'Longue durée' if bien.type_location == 'longue_duree' else 'Courte durée' }}
+                </span>
+            </a>
+
+            <!-- Infos -->
+            <div class="bien-card__body">
+                <div class="bien-card__top">
+                    <span class="badge badge-terre">{{ bien.type | capitalize }}</span>
+                    {% if bien.adresse %}
+                    <span class="bien-card__ville">📍 {{ bien.adresse.ville }}{% if bien.adresse.quartier %}, {{ bien.adresse.quartier }}{% endif %}</span>
+                    {% endif %}
+                </div>
+
+                <a href="{{ url_for('bien_detail', bien_id=bien.id) }}">
+                    <h3 class="bien-card__titre">{{ bien.titre }}</h3>
+                </a>
+
+                <div class="bien-card__stats">
+                    {% if bien.surface %}<span>📐 {{ bien.surface }} m²</span>{% endif %}
+                    {% if bien.nb_pieces %}<span>🛋️ {{ bien.nb_pieces }} pièce{{ 's' if bien.nb_pieces > 1 }}</span>{% endif %}
+                    {% if bien.nb_chambres %}<span>🛏️ {{ bien.nb_chambres }} chambre{{ 's' if bien.nb_chambres > 1 }}</span>{% endif %}
+                </div>
+
+                <div class="bien-card__footer">
+                    <div class="bien-card__loyer">
+                        {{ "{:,.0f}".format(bien.loyer) }} FCFA
+                        <span>/mois</span>
+                    </div>
+                    <a href="{{ url_for('bien_detail', bien_id=bien.id) }}" class="btn btn-primary btn-sm">Voir</a>
+                </div>
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- Empty state JS -->
+    <div class="empty" id="empty-js" style="display:none;">
+        <div class="empty__icon">🔍</div>
+        <h3>Aucun bien ne correspond à ces filtres</h3>
+        <p>Essayez d'élargir vos critères.</p>
+    </div>
+
+    {% else %}
+    <div class="empty">
+        <div class="empty__icon">🏠</div>
+        <h3>Aucun bien ne correspond à votre recherche</h3>
+        <p>Essayez avec d'autres filtres ou <a href="{{ url_for('biens') }}">voir toutes les annonces</a>.</p>
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ── État des filtres ──
+    const etat = { type: '', duree: '', loyer: 0 };
+
+    const cards      = document.querySelectorAll('.bien-card');
+    const emptyJs    = document.getElementById('empty-js');
+    const compteur   = document.getElementById('compteur');
+    const titreRes   = document.getElementById('titre-resultats');
+
+    // ── Appliquer les filtres ──
+    function appliquerFiltres() {
+        let visible = 0;
+
+        cards.forEach(card => {
+            const type  = card.dataset.type;
+            const duree = card.dataset.duree;
+            const loyer = parseFloat(card.dataset.loyer);
+
+            const okType  = !etat.type  || type  === etat.type;
+            const okDuree = !etat.duree || duree  === etat.duree;
+            const okLoyer = !etat.loyer || loyer  <= etat.loyer;
+
+            if (okType && okDuree && okLoyer) {
+                card.style.display = '';
+                card.classList.add('card-visible');
+                visible++;
+            } else {
+                card.style.display = 'none';
+                card.classList.remove('card-visible');
+            }
+        });
+
+        // Compteur
+        const total = cards.length;
+        compteur.textContent = visible < total
+            ? `${visible} / ${total} bien${total > 1 ? 's' : ''}`
+            : '';
+
+        // Titre résultats
+        titreRes.textContent = `${visible} bien${visible > 1 ? 's' : ''} trouvé${visible > 1 ? 's' : ''}`;
+
+        // Empty state
+        emptyJs.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    // ── Chips ──
+    function bindChips(containerId, key, isNumber = false) {
+        const chips = document.querySelectorAll(`#${containerId} .chip`);
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                etat[key] = isNumber ? parseFloat(chip.dataset.value) : chip.dataset.value;
+                appliquerFiltres();
+            });
+        });
+    }
+
+    bindChips('filtre-type',  'type');
+    bindChips('filtre-duree', 'duree');
+    bindChips('filtre-loyer', 'loyer', true);
+
+    // ── Reset ──
+    document.getElementById('reset-filtres').addEventListener('click', () => {
+        etat.type = ''; etat.duree = ''; etat.loyer = 0;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.chip[data-value=""], .chip[data-value="0"]')
+            .forEach(c => c.classList.add('active'));
+        appliquerFiltres();
+    });
+
+    // ── Init ──
+    appliquerFiltres();
+</script>
+{% endblock %}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Puol237{% endblock %} — Trouvez votre chez-vous</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ajouter.css') }}">
+    
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- ── NAVBAR ── -->
+    <nav class="navbar">
+
+        <!-- Logo -->
+        <a href="{{ url_for('biens') }}" class="navbar__logo">
+            Puol<span>237</span>
+        </a>
+
+        <!-- Actions droite (toujours visibles) -->
+        <div class="navbar__right">
+
+            <!-- Bouton publier -->
+            {% if session.get('role') in ('proprietaire', 'admin') %}
+            <a href="{{ url_for('bien_ajouter') }}" class="btn btn-or btn-sm">
+                + Publier
+            </a>
+            {% endif %}
+
+            <!-- Avatar / Connexion -->
+            {% if session.get('user_id') %}
+                <a href="#" class="btn btn-outline btn-sm">Mon profil</a>
+                <a href="#" class="btn btn-danger btn-sm">Déconnexion</a>
+            {% else %}
+                <a href="#" class="btn btn-outline btn-sm">Connexion</a>
+                <a href="#" class="btn btn-or btn-sm">Inscription</a>
+            {% endif %}
+
+            <!-- Hamburger (PC + mobile) -->
+            <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <!-- Menu déroulant -->
+        <div class="nav-menu" id="nav-menu">
+            <ul class="nav-menu__links">
+                <li>
+                    <a href="{{ url_for('biens') }}" class="{{ 'active' if request.endpoint == 'biens' }}">
+                        🏠 Annonces
+                    </a>
+                </li>
+                {% if session.get('role') in ('proprietaire', 'admin') %}
+                <li>
+                    <a href="{{ url_for('bien_ajouter') }}" class="{{ 'active' if request.endpoint == 'bien_ajouter' }}">
+                        ➕ Publier un bien
+                    </a>
+                </li>
+                {% endif %}
+                {% if session.get('role') == 'admin' %}
+                <li>
+                    <a href="#" class="{{ 'active' if request.endpoint == 'admin' }}">
+                        ⚙️ Administration
+                    </a>
+                </li>
+                {% endif %}
+                <li><a href="#">❓ Aide</a></li>
+                <li><a href="#">📞 Contact</a></li>
+                <li>
+                    <a href="{{ url_for('bien_ajouter') }}">
+                        ➕ Publier un bien
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav-menu__footer">
+                <span>Puol<b>237</b> — Votre chez-vous au Cameroun 🇨🇲</span>
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="nav-overlay" id="nav-overlay"></div>
+
+    </nav>
+
+    <!-- ── FLASH MESSAGES ── -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ── CONTENU ── -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ── FOOTER ── -->
+    <footer>
+        <div class="footer__grid">
+            <div>
+                <div class="footer__brand">Puol<span>237</span></div>
+                <p class="footer__desc">La plateforme de location immobilière pensée pour le Cameroun. Trouvez votre <em>puol</em> — votre chez-vous.</p>
+            </div>
+            <div class="footer__col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="{{ url_for('biens') }}">Toutes les annonces</a></li>
+                    <li><a href="{{ url_for('biens') }}?type_location=courte_duree">Courte durée</a></li>
+                    <li><a href="{{ url_for('biens') }}?type_location=longue_duree">Longue durée</a></li>
+                </ul>
+            </div>
+            <div class="footer__col">
+                <h4>Compte</h4>
+                <ul>
+                    {% if session.get('user_id') %}
+                    <li><a href="#">Mon profil</a></li>
+                    <li><a href="#">Déconnexion</a></li>
+                    {% else %}
+                    <li><a href="#">Connexion</a></li>
+                    <li><a href="#">Inscription</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            &copy; 2025 Puol237 — Fait avec ❤️ pour le Cameroun 🇨🇲
+        </div>
+    </footer>
+
+    <!-- ── JS ── -->
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const navMenu   = document.getElementById('nav-menu');
+        const overlay   = document.getElementById('nav-overlay');
+
+        function toggleMenu() {
+            const isOpen = navMenu.classList.toggle('open');
+            hamburger.classList.toggle('open', isOpen);
+            overlay.classList.toggle('open', isOpen);
+            hamburger.setAttribute('aria-expanded', isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        }
+
+        hamburger.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        // Fermer avec Echap
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && navMenu.classList.contains('open')) toggleMenu();
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

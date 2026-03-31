@@ -1,0 +1,244 @@
+/* ── PAGE WRAPPER ───────────────────────────────────────── */
+.form-page {
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.form-page__header {
+    margin-bottom: 2rem;
+}
+
+.back-link {
+    font-size: 0.85rem;
+    color: var(--gris);
+    display: inline-block;
+    margin-bottom: 1rem;
+    transition: color 0.2s;
+}
+.back-link:hover { color: var(--terre); }
+
+.form-page__header h1 {
+    font-family: var(--font-titre);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--nuit);
+}
+
+.form-page__header p {
+    color: var(--gris);
+    font-size: 0.9rem;
+}
+
+.required { color: var(--terre); }
+
+/* ── SECTIONS ───────────────────────────────────────────── */
+.form-section {
+    background: var(--blanc);
+    border: 1.5px solid var(--gris-clair);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+}
+
+.form-section__title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-titre);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--nuit);
+    margin-bottom: 1.5rem;
+}
+
+.form-section__num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--terre);
+    color: var(--blanc);
+    font-family: var(--font-corps);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* ── GROUPES DE CHAMPS ──────────────────────────────────── */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1;
+}
+
+.form-group.full { width: 100%; }
+
+.form-group label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--gris);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    font-family: var(--font-corps);
+    font-size: 0.95rem;
+    padding: 0.65rem 1rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--gris-clair);
+    background: var(--sable);
+    color: var(--nuit);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--terre);
+    box-shadow: 0 0 0 3px rgba(194,98,42,0.12);
+    background: var(--blanc);
+}
+
+.form-group textarea { resize: vertical; min-height: 120px; }
+
+/* ── ROWS ───────────────────────────────────────────────── */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-row--3 {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.form-row:last-child { margin-bottom: 0; }
+
+/* ── INPUT AVEC UNITÉ ───────────────────────────────────── */
+.input-with-unit {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-with-unit input {
+    padding-right: 4rem;
+}
+
+.input-with-unit span {
+    position: absolute;
+    right: 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gris);
+    pointer-events: none;
+}
+
+/* ── HINT ───────────────────────────────────────────────── */
+.form-hint {
+    font-size: 0.82rem;
+    color: var(--gris);
+    margin-bottom: 1rem;
+}
+
+/* ── ZONE DE DÉPÔT PHOTOS ───────────────────────────────── */
+.photo-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: 2px dashed var(--gris-clair);
+    border-radius: var(--radius);
+    padding: 2.5rem 1.5rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--sable);
+    margin-bottom: 1rem;
+}
+
+.photo-drop:hover,
+.photo-drop.dragover {
+    border-color: var(--terre);
+    background: rgba(194,98,42,0.05);
+}
+
+.photo-drop__icon { font-size: 2.5rem; }
+
+.photo-drop__text {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--gris);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.photo-drop__text small { font-size: 0.78rem; color: var(--gris-clair); }
+
+.photo-input { display: none; }
+
+/* ── PRÉVISUALISATION ───────────────────────────────────── */
+.photo-preview {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.photo-thumb {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--gris-clair);
+}
+
+.photo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-thumb__badge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--terre);
+    color: var(--blanc);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 0.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ── ACTIONS ────────────────────────────────────────────── */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.5rem;
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 640px) {
+    .form-row        { grid-template-columns: 1fr; }
+    .form-row--3     { grid-template-columns: 1fr; }
+    .form-section    { padding: 1.25rem; }
+    .form-actions    { flex-direction: column-reverse; align-items: stretch; }
+    .form-actions .btn { text-align: center; justify-content: center; }
+}
